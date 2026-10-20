@@ -1,0 +1,5 @@
+# Claude Code 本機設定
+.claude/
+
+# 只給 claude.ai Artifact 用的版本
+dist/artifact.html

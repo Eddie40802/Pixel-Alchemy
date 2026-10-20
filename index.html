@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>像素煉金術</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Serif+TC:wght@700;900&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="brand">
+      <svg class="flask" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M12 3h8M13 3v8L5.5 25.5A2.5 2.5 0 0 0 7.7 29h16.6a2.5 2.5 0 0 0 2.2-3.5L19 11V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="10" y="20" width="3" height="3" fill="#ff7a3d"/><rect x="15" y="22" width="3" height="3" fill="#7cc8ff"/><rect x="19" y="19" width="3" height="3" fill="#9bea2b"/><rect x="13" y="16" width="2" height="2" fill="#f3cd7a"/>
+      </svg>
+      <div class="brand-text">
+        <h1>像素煉金術</h1>
+        <span class="brand-sub">PIXEL ALCHEMY</span>
+      </div>
+    </div>
+
+    <nav class="instruments" aria-label="控制列">
+      <div class="group">
+        <button id="btnPlay" class="ibtn" type="button" title="暫停／繼續（空白鍵）" aria-label="暫停"></button>
+        <button id="btnStep" class="ibtn" type="button" title="前進一幀（.）" aria-label="前進一幀"></button>
+        <div class="seg" id="speedSeg" role="group" aria-label="模擬速度">
+          <button type="button" data-speed="0.5">½×</button>
+          <button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="2">2×</button>
+          <button type="button" data-speed="3">3×</button>
+        </div>
+      </div>
+      <div class="group">
+        <button id="btnUndo" class="ibtn" type="button" title="復原（Ctrl+Z）" aria-label="復原"></button>
+        <button id="btnClear" class="ibtn" type="button" title="清空畫面（Delete）" aria-label="清空畫面"></button>
+      </div>
+      <div class="group">
+        <button id="btnHeat" class="tbtn" type="button" aria-pressed="false" title="熱成像（H）">熱成像</button>
+        <button id="btnBloom" class="tbtn" type="button" aria-pressed="true" title="光暈（B）">光暈</button>
+        <button id="btnSound" class="tbtn" type="button" aria-pressed="true" title="音效（M）">音效</button>
+      </div>
+      <div class="group">
+        <button id="btnChallenges" class="tbtn" type="button">任務</button>
+        <button id="btnScenes" class="tbtn" type="button">場景</button>
+        <button id="btnSaves" class="tbtn" type="button">存檔</button>
+        <button id="btnShot" class="ibtn" type="button" title="截圖" aria-label="截圖"></button>
+        <button id="btnDisc" class="tbtn disc" type="button" title="反應圖鑑">圖鑑 <b id="discCount">0/0</b></button>
+        <button id="btnSettings" class="ibtn" type="button" title="設定" aria-label="設定"></button>
+        <button id="btnHelp" class="ibtn" type="button" title="操作說明（?）" aria-label="操作說明"></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="lab">
+    <section class="stage">
+      <div class="viewport" id="viewport">
+        <div class="frame" id="frame">
+          <canvas id="view"></canvas>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div class="welcome" id="welcome" hidden>
+          <h2>歡迎來到像素煉金術</h2>
+          <p>每一顆像素都有溫度、密度和脾氣。混合它們，看看會發生什麼事。</p>
+          <ul>
+            <li><b>左鍵</b>畫出元素，<b>右鍵</b>擦除，<b>滾輪</b>調整筆刷</li>
+            <li>試試把<b>水</b>倒進<b>熔岩</b>，或用<b>閃電</b>劈向沙地</li>
+            <li>每發現一種新反應，都會記錄在<b>圖鑑</b>裡</li>
+            <li>想挑戰看看？右上角的<b>任務</b>有 9 個關卡</li>
+          </ul>
+          <button id="welcomeGo" class="primary" type="button">開始實驗</button>
+        </div>
+      </div>
+      <div class="hud" id="hud" hidden>
+        <div class="hud-top">
+          <span class="hud-kicker" id="hudKicker">任務</span>
+          <b id="hudName"></b>
+          <span class="hud-time" id="hudTime">0:00</span>
+        </div>
+        <p class="hud-goal" id="hudGoal"></p>
+        <p class="hud-hint" id="hudHint"></p>
+        <div class="hud-bar"><i id="hudBar"></i></div>
+        <div class="hud-foot">
+          <span id="hudLabel"></span>
+          <span class="hud-btns">
+            <button type="button" class="ghost" id="hudNext" hidden>下一關</button>
+            <button type="button" class="ghost" id="hudRetry">重來</button>
+            <button type="button" class="ghost" id="hudQuit">離開</button>
+          </span>
+        </div>
+      </div>
+      <footer class="status" aria-live="off">
+        <span><b id="stFps">0</b> FPS</span>
+        <span>模擬 <b id="stMs">0.0</b> ms</span>
+        <span>粒子 <b id="stParts">0</b></span>
+        <span class="hide-sm">格數 <b id="stCells">0</b></span>
+        <span class="spacer"></span>
+        <span id="stCursor" class="cursor-info">把滑鼠移到畫面上</span>
+      </footer>
+    </section>
+
+    <aside class="cabinet" aria-label="工具與元素">
+      <section class="panel">
+        <h2 class="ptitle">工具 <span id="toolName" class="ptag">畫筆</span></h2>
+        <div class="tools" id="tools"></div>
+      </section>
+      <section class="panel">
+        <h2 class="ptitle">筆刷 <span class="ptag"><b id="brushVal">6</b> px</span></h2>
+        <input type="range" id="brushSize" min="1" max="40" value="6" aria-label="筆刷大小">
+        <div class="row">
+          <div class="seg small" id="shapeSeg" role="group" aria-label="筆刷形狀">
+            <button type="button" data-shape="circle" class="on">圓形</button>
+            <button type="button" data-shape="square">方形</button>
+          </div>
+          <label class="check"><input type="checkbox" id="replaceChk"> 覆蓋已有元素</label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="ptitle">環境 <span class="ptag" id="envClock">夜晚</span></h2>
+        <div class="env-row">
+          <span class="lbl">天氣</span>
+          <div class="seg small" id="weatherSeg" role="group" aria-label="天氣">
+            <button type="button" data-weather="clear">晴</button>
+            <button type="button" data-weather="rain">雨</button>
+            <button type="button" data-weather="snow">雪</button>
+            <button type="button" data-weather="storm">雷雨</button>
+          </div>
+        </div>
+        <div class="env-row">
+          <span class="lbl">天空</span>
+          <div class="seg small" id="skySeg" role="group" aria-label="天空">
+            <button type="button" data-sky="night">夜晚</button>
+            <button type="button" data-sky="day">白天</button>
+            <button type="button" data-sky="cycle">日夜循環</button>
+          </div>
+        </div>
+        <div class="env-row">
+          <label class="lbl" for="ambSide">氣溫</label>
+          <input type="range" id="ambSide" min="-40" max="60" step="1" value="20">
+          <b class="env-val" id="ambSideVal">20°C</b>
+        </div>
+      </section>
+      <section class="panel elements-panel">
+        <h2 class="ptitle">元素 <span class="ptag" id="elCount"></span></h2>
+        <input type="search" id="elSearch" class="search" placeholder="搜尋元素（按 / 鍵）" aria-label="搜尋元素" autocomplete="off">
+        <div class="elements" id="elements"></div>
+      </section>
+      <section class="panel info" id="elInfo" aria-live="polite"></section>
+    </aside>
+  </main>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="sheet-head">
+      <h3 id="modalTitle"></h3>
+      <button class="ibtn" id="modalClose" type="button" aria-label="關閉">✕</button>
+    </header>
+    <div class="sheet-body" id="modalBody"></div>
+  </div>
+</div>
+<input type="file" id="fileInput" accept=".json,.pxa,application/json" hidden>
+
+<script src="js/core.js"></script>
+<script src="js/elements.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/challenges.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
