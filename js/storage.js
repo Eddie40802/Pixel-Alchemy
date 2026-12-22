@@ -26,10 +26,10 @@
 
   // 回傳一個暫時的世界物件，再交給 resampleFrom 縮放到目前的解析度
   function deserialize(buf) {
-    for (let k = 0; k < 4; k++) if (buf[k] !== MAGIC[k]) throw new Error('不是像素煉金術的存檔');
+    for (let k = 0; k < 4; k++) if (buf[k] !== MAGIC[k]) throw new Error(PA.tr('不是像素煉金術的存檔'));
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
     const w = dv.getUint16(4, true), h = dv.getUint16(6, true), n = w * h;
-    if (buf.length < 8 + n * 9) throw new Error('存檔資料不完整');
+    if (buf.length < 8 + n * 9) throw new Error(PA.tr('存檔資料不完整'));
     let o = 8;
     const slice = (len) => {
       const s = buf.slice(o, o + len);
@@ -65,7 +65,7 @@
   async function unpack(bytes) {
     const zipped = bytes[0] === 1;
     const body = bytes.subarray(1);
-    if (zipped && !canZip) throw new Error('這個瀏覽器無法解壓縮存檔');
+    if (zipped && !canZip) throw new Error(PA.tr('這個瀏覽器無法解壓縮存檔'));
     return deserialize(zipped ? await pipe(body, DecompressionStream, 'deflate') : body);
   }
 
@@ -105,12 +105,12 @@
     async save(k, world) {
       const bytes = await pack(world);
       const ok = PA.store.set('slotdata:' + k, toB64(bytes));
-      if (!ok) throw new Error('瀏覽器的儲存空間已滿或被封鎖');
+      if (!ok) throw new Error(PA.tr('瀏覽器的儲存空間已滿或被封鎖'));
       PA.store.set('slot:' + k, { time: Date.now(), thumb: PA.render.thumbnail(160), w: world.w, h: world.h });
     },
     async load(k, world) {
       const b64 = PA.store.get('slotdata:' + k, null);
-      if (!b64) throw new Error('這個欄位是空的');
+      if (!b64) throw new Error(PA.tr('這個欄位是空的'));
       apply(world, await unpack(fromB64(b64)));
     },
     remove(k) {
@@ -129,9 +129,9 @@
         try {
           obj = JSON.parse(new TextDecoder().decode(bytes));
         } catch (e) {
-          throw new Error('檔案內容不是有效的 JSON');
+          throw new Error(PA.tr('檔案內容不是有效的 JSON'));
         }
-        if (!obj || obj.format !== 'pixel-alchemy' || typeof obj.data !== 'string') throw new Error('不是像素煉金術的存檔');
+        if (!obj || obj.format !== 'pixel-alchemy' || typeof obj.data !== 'string') throw new Error(PA.tr('不是像素煉金術的存檔'));
         bytes = fromB64(obj.data);
       }
       apply(world, await unpack(bytes));

@@ -3,6 +3,7 @@
 (function (PA) {
   const { E, EL, S, T } = PA;
   const rand = PA.rand;
+  const tr = PA.tr;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -158,22 +159,25 @@
 
   function undo() {
     const s = undoStack.pop();
-    if (!s) { toast('沒有可以復原的步驟'); return; }
+    if (!s) { toast(tr('沒有可以復原的步驟')); return; }
     // 退回到任務開始之前，就順便離開任務
     if (PA.challenges.active && undoStack.length < challengeMark) PA.challenges.stop();
-    if (!world.restore(s)) { toast('解析度已改變，無法復原'); return; }
+    if (!world.restore(s)) { toast(tr('解析度已改變，無法復原')); return; }
     PA.fx.clear();
-    toast('已復原');
+    toast(tr('已復原'));
   }
 
   // ───────────────────────── 元素與工具面板 ─────────────────────────
 
-  function buildTools() {
-    const box = $('tools');
-    box.innerHTML = TOOLS.map(
-      (t) => `<button type="button" class="tool" data-tool="${t.key}" title="${t.name}（${t.hot}）— ${t.desc}" aria-label="${t.name}">${ICON[t.key]}<kbd>${t.hot}</kbd></button>`
+  function renderTools() {
+    $('tools').innerHTML = TOOLS.map(
+      (t) => `<button type="button" class="tool" data-tool="${t.key}" title="${tr('{name}（{hot}）— {desc}', { name: tr(t.name), hot: t.hot, desc: tr(t.desc) })}" aria-label="${tr(t.name)}">${ICON[t.key]}<kbd>${t.hot}</kbd></button>`
     ).join('');
-    box.addEventListener('click', (e) => {
+  }
+
+  function buildTools() {
+    renderTools();
+    $('tools').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tool]');
       if (b) setTool(b.dataset.tool);
     });
@@ -181,33 +185,46 @@
 
   function setTool(key) {
     if (!PA.challenges.allowed('tools', key)) {
-      toast('這個任務不能用這個工具', '', 1400);
+      toast(tr('這個任務不能用這個工具'), '', 1400);
       return;
     }
     state.tool = key;
+    markTool();
+  }
+  function markTool() {
+    const key = state.tool;
     document.querySelectorAll('.tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === key));
     const t = TOOLS.find((x) => x.key === key);
-    $('toolName').textContent = t ? t.name : '';
+    $('toolName').textContent = t ? tr(t.name) : '';
   }
   ui.setTool = setTool;
 
   const chipHtml = (d) =>
-    `<button type="button" class="chip" data-el="${d.id}" aria-label="${d.name}" title="${d.name}：${esc(d.desc || '')}"><span class="sw" style="background:${swatchCss(d.id)}"></span><span class="nm">${d.name}</span></button>`;
+    `<button type="button" class="chip" data-el="${d.id}" aria-label="${tr(d.name)}" title="${esc(d.desc ? tr('{name}：{desc}', { name: tr(d.name), desc: tr(d.desc) }) : tr(d.name))}"><span class="sw" style="background:${swatchCss(d.id)}"></span><span class="nm">${tr(d.name)}</span></button>`;
 
-  function buildElements() {
+  function renderElements() {
     const box = $('elements');
-    let html = '<div class="elcat recent" id="recentCat" hidden><h3>最近使用</h3><div class="elgrid" id="recentGrid"></div></div>';
+    let html = '<div class="elcat recent" id="recentCat" hidden><h3>' + tr('最近使用') + '</h3><div class="elgrid" id="recentGrid"></div></div>';
     let count = 0;
     for (const [cat, label] of PA.CATS) {
       const items = EL.filter((d) => d.cat === cat && !d.hidden);
       if (!items.length) continue;
       count += items.length;
-      html += `<div class="elcat" data-cat="${cat}"><h3>${label}</h3><div class="elgrid">${items.map(chipHtml).join('')}</div></div>`;
+      html += `<div class="elcat" data-cat="${cat}"><h3>${tr(label)}</h3><div class="elgrid">${items.map(chipHtml).join('')}</div></div>`;
     }
-    html += '<p class="el-empty" id="elEmpty" hidden>找不到符合的元素</p>';
+    html += '<p class="el-empty" id="elEmpty" hidden>' + tr('找不到符合的元素') + '</p>';
     box.innerHTML = html;
-    $('elCount').textContent = count + ' 種';
-    box.addEventListener('click', (e) => {
+    $('elCount').textContent = tr('{n} 種', { n: count });
+    renderRecent();
+    markElement();
+  }
+  function markElement() {
+    document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', +b.dataset.el === state.el));
+  }
+
+  function buildElements() {
+    renderElements();
+    $('elements').addEventListener('click', (e) => {
       const b = e.target.closest('[data-el]');
       if (b) selectElement(+b.dataset.el);
     });
@@ -220,7 +237,6 @@
         e.target.blur();
       }
     });
-    renderRecent();
   }
 
   function filterElements() {
@@ -230,7 +246,7 @@
       let shown = 0;
       cat.querySelectorAll('.chip').forEach((b) => {
         const d = EL[+b.dataset.el];
-        const hit = !q || d.name.includes(q) || d.key.includes(q) || (d.desc || '').includes(q);
+        const hit = !q || d.key.includes(q) || [d.name, d.desc || '', tr(d.name), tr(d.desc || '')].some((s) => s.toLowerCase().includes(q));
         b.hidden = !hit;
         if (hit) shown++;
       });
@@ -257,13 +273,13 @@
 
   function selectElement(id, reveal) {
     if (!PA.challenges.allowed('el', EL[id].key)) {
-      toast(`這個任務不能用「${EL[id].name}」`, '', 1400);
+      toast(tr('這個任務不能用「{name}」', { name: tr(EL[id].name) }), '', 1400);
       return;
     }
     if (state.el !== id) pushRecent(state.el);
     state.el = id;
     renderRecent();
-    document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', +b.dataset.el === id));
+    markElement();
     if (!PAINT_TOOLS.includes(state.tool) && PA.challenges.allowed('tools', 'brush')) setTool('brush');
     renderInfo(id);
     if (reveal) {
@@ -277,26 +293,26 @@
 
   function renderInfo(id) {
     const d = EL[id];
-    const props = [`<span>狀態 <b>${PA.STATE_NAME[d.state]}</b></span>`];
-    if (d.state !== S.SOLID && d.density != null) props.push(`<span>密度 <b>${d.density}</b></span>`);
-    if (d.temp != null) props.push(`<span>溫度 <b class="${d.temp >= 100 ? 'hot' : d.temp < 0 ? 'cold' : ''}">${d.temp}°C</b></span>`);
+    const props = [`<span>${tr('狀態')} <b>${tr(PA.STATE_NAME[d.state])}</b></span>`];
+    if (d.state !== S.SOLID && d.density != null) props.push(`<span>${tr('密度')} <b>${d.density}</b></span>`);
+    if (d.temp != null) props.push(`<span>${tr('溫度')} <b class="${d.temp >= 100 ? 'hot' : d.temp < 0 ? 'cold' : ''}">${d.temp}°C</b></span>`);
     if (d.hi) {
       const label =
         TRIGGER_LABEL[d.key] ||
         (d.hi.act === 'ignite' ? '燃點' : d.hi.act === 'detonate' ? '引爆' : d.state === S.LIQUID ? '沸點' : '熔點');
-      props.push(`<span>${label} <b class="hot">${d.hi.t}°C</b></span>`);
+      props.push(`<span>${tr(label)} <b class="hot">${d.hi.t}°C</b></span>`);
     }
     if (d.lo) {
-      const label = d.key === 'virus' ? '凍死' : d.state === S.GAS ? '凝結' : d.state === S.LIQUID ? '凝固' : '冷卻成灰';
-      props.push(`<span>${label} <b class="cold">${d.lo.t}°C</b></span>`);
+      const label = d.key === 'virus' ? '凍死' : d.state === S.GAS ? '凝結' : d.state === S.LIQUID ? '凝固|temp' : '冷卻成灰';
+      props.push(`<span>${tr(label)} <b class="cold">${d.lo.t}°C</b></span>`);
     }
-    if (d.conductive) props.push('<span><b>導電</b></span>');
-    if (d.burn) props.push(`<span>燃燒 <b class="hot">${d.burn.temp}°C</b></span>`);
+    if (d.conductive) props.push(`<span><b>${tr('導電')}</b></span>`);
+    if (d.burn) props.push(`<span>${tr('燃燒')} <b class="hot">${d.burn.temp}°C</b></span>`);
     $('elInfo').innerHTML = `
       <span class="big-sw" style="background:${swatchCss(id)}"></span>
-      <h4>${d.name} <span class="pill">${(PA.CATS.find((c) => c[0] === d.cat) || ['', ''])[1]}</span></h4>
+      <h4>${tr(d.name)} <span class="pill">${tr((PA.CATS.find((c) => c[0] === d.cat) || ['', ''])[1])}</span></h4>
       <div class="props">${props.join('')}</div>
-      <p>${esc(d.desc || '')}</p>`;
+      <p>${esc(tr(d.desc || ''))}</p>`;
   }
 
   // ───────────────────────── 開關與控制列 ─────────────────────────
@@ -305,8 +321,8 @@
     state.paused = p;
     const b = $('btnPlay');
     b.innerHTML = p ? ICON.play : ICON.pause;
-    b.setAttribute('aria-label', p ? '繼續' : '暫停');
-    b.title = (p ? '繼續' : '暫停') + '（空白鍵）';
+    b.setAttribute('aria-label', tr(p ? '繼續' : '暫停'));
+    b.title = tr(p ? '繼續（空白鍵）' : '暫停（空白鍵）');
   }
   function setPressed(id, v) {
     $(id).setAttribute('aria-pressed', v ? 'true' : 'false');
@@ -336,13 +352,13 @@
   function clearAll() {
     if (PA.challenges.active) {
       PA.challenges.restart();
-      toast('任務重新開始');
+      toast(tr('任務重新開始'));
       return;
     }
     pushUndo();
     world.clear();
     PA.fx.clear();
-    toast('畫面已清空，按 Ctrl+Z 可以復原');
+    toast(tr('畫面已清空，按 Ctrl+Z 可以復原'));
   }
 
   function loadScene(key, quiet) {
@@ -351,7 +367,7 @@
     const sc = PA.scenes.load(key, world);
     state.scene = sc.key;
     PA.store.set('scene', sc.key);
-    if (!quiet) toast(`<span><b>${sc.name}</b>　${esc(sc.hint)}</span>`, '', 4200);
+    if (!quiet) toast(`<span><b>${tr(sc.name)}</b>　${esc(tr(sc.hint))}</span>`, '', 4200);
   }
   ui.loadScene = loadScene;
 
@@ -389,6 +405,10 @@
     $('btnDisc').onclick = discModal;
     $('btnSettings').onclick = settingsModal;
     $('btnHelp').onclick = helpModal;
+    $('btnLang').onclick = () => {
+      PA.setLang(PA.lang === 'en' ? 'zh' : 'en');
+      refreshLang();
+    };
     $('modalClose').onclick = closeModal;
     $('modal').addEventListener('click', (e) => {
       if (e.target === $('modal')) closeModal();
@@ -432,7 +452,7 @@
       PA.settings.weather = b.dataset.weather;
       PA.saveSettings();
       syncEnv();
-      toast(`天氣：${WEATHER_NAME[b.dataset.weather]}`, '', 1200);
+      toast(tr('天氣：{name}', { name: tr(WEATHER_NAME[b.dataset.weather]) }), '', 1200);
     });
     $('skySeg').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sky]');
@@ -568,7 +588,7 @@
     if (d.hidden) t = d.pick ? E[d.pick] : 0;
     if (!t) return;
     selectElement(t, true);
-    toast(`已選取：<b>${EL[t].name}</b>`, '', 1400);
+    toast(tr('已選取：<b>{name}</b>', { name: tr(EL[t].name) }), '', 1400);
   }
 
   function bombRadius() {
@@ -869,16 +889,16 @@
     cellCount = c;
     $('stCells').textContent = cellCount.toLocaleString();
     const sky = PA.settings.sky;
-    $('envClock').textContent = sky === 'cycle' ? `${PA.env.state.daylight > 0.3 ? '白天' : '夜晚'} ${PA.env.clock()}` : sky === 'day' ? '白天' : '夜晚';
+    $('envClock').textContent = sky === 'cycle' ? `${tr(PA.env.state.daylight > 0.3 ? '白天' : '夜晚')} ${PA.env.clock()}` : tr(sky === 'day' ? '白天' : '夜晚');
     const el = $('stCursor');
     if (ptr.inside && ptr.cur) {
       const i = ptr.cur.y * world.w + ptr.cur.x;
       const t = world.type[i];
       const tc = world.temp[i];
-      const name = t ? EL[t].name : '空氣';
-      const extra = t && world.flags[i] & 1 ? ' · 燃燒中' : world.charge[i] ? ' · 帶電' : '';
+      const name = tr(t ? EL[t].name : '空氣');
+      const extra = t && world.flags[i] & 1 ? ' · ' + tr('燃燒中') : world.charge[i] ? ' · ' + tr('帶電') : '';
       el.innerHTML = `<span>(${ptr.cur.x}, ${ptr.cur.y})</span><span>${name}${extra}</span><span class="tchip" style="background:${PA.render.heatCss(tc)}"></span><b>${Math.round(tc)}°C</b>`;
-    } else el.textContent = COARSE ? '按住畫面就能作畫' : '把滑鼠移到畫面上';
+    } else el.textContent = tr(COARSE ? '按住畫面就能作畫' : '把滑鼠移到畫面上');
   };
 
   // ───────────────────────── 畫布尺寸 ─────────────────────────
@@ -916,7 +936,7 @@
       const d = DISC_MAP[key];
       if (!d) return;
       PA.audio.chime();
-      toast(`<span class="e">${d[1]}</span><span><span class="k">NEW DISCOVERY</span><span class="t">${d[2]}</span>　${d[3]}</span>`, 'found', 3600);
+      toast(`<span class="e">${d[1]}</span><span><span class="k">NEW DISCOVERY</span><span class="t">${tr(d[2])}</span>　${tr(d[3])}</span>`, 'found', 3600);
     });
   }
 
@@ -924,13 +944,13 @@
     const n = DISCOVERIES.filter((d) => PA.found[d[0]]).length;
     const cards = DISCOVERIES.map((d) =>
       PA.found[d[0]]
-        ? `<div class="dcard"><span class="e">${d[1]}</span><span class="t">${d[2]}</span><span class="d">${d[3]}</span></div>`
-        : `<div class="dcard locked"><span class="e">${d[1]}</span><span class="t">尚未發現</span><span class="d">提示：${d[4]}</span></div>`
+        ? `<div class="dcard"><span class="e">${d[1]}</span><span class="t">${tr(d[2])}</span><span class="d">${tr(d[3])}</span></div>`
+        : `<div class="dcard locked"><span class="e">${d[1]}</span><span class="t">${tr('尚未發現')}</span><span class="d">${tr('提示：{hint}', { hint: tr(d[4]) })}</span></div>`
     ).join('');
     openModal(
-      `反應圖鑑　${n} / ${DISCOVERIES.length}`,
+      tr('反應圖鑑　{n} / {total}', { n, total: DISCOVERIES.length }),
       `<div class="progress"><i style="width:${(n / DISCOVERIES.length) * 100}%"></i></div><div class="disc-grid">${cards}</div>
-       <div class="io-row"><button class="ghost" id="discReset" type="button">重設圖鑑</button></div>`,
+       <div class="io-row"><button class="ghost" id="discReset" type="button">${tr('重設圖鑑')}</button></div>`,
       (body) => {
         const btn = body.querySelector('#discReset');
         btn.onclick = () => {
@@ -941,7 +961,7 @@
             discModal();
           } else {
             btn.dataset.armed = '1';
-            btn.textContent = '再按一次確認重設';
+            btn.textContent = tr('再按一次確認重設');
           }
         };
       }
@@ -987,20 +1007,20 @@
     const def = a.def;
     hud.classList.toggle('won', a.status === 'won');
     hud.classList.toggle('lost', a.status === 'lost');
-    $('hudKicker').textContent = a.status === 'won' ? '完成' : a.status === 'lost' ? '失敗' : '任務';
-    $('hudName').textContent = def.name;
-    $('hudGoal').textContent = def.goal;
-    $('hudHint').textContent = a.status === 'running' ? '提示：' + def.hint : '';
+    $('hudKicker').textContent = tr(a.status === 'won' ? '完成' : a.status === 'lost' ? '失敗' : '任務|hud');
+    $('hudName').textContent = tr(def.name);
+    $('hudGoal').textContent = tr(def.goal);
+    $('hudHint').textContent = a.status === 'running' ? tr('提示：{hint}', { hint: tr(def.hint) }) : '';
     $('hudHint').hidden = a.status !== 'running';
     $('hudBar').style.width = (a.progress * 100).toFixed(1) + '%';
     if (a.status === 'won') {
-      $('hudLabel').textContent = `用時 ${a.elapsed.toFixed(1)} 秒${a.best ? '・新紀錄' : ''}`;
-    } else $('hudLabel').textContent = a.label;
+      $('hudLabel').textContent = tr(a.best ? '用時 {t} 秒・新紀錄' : '用時 {t} 秒', { t: a.elapsed.toFixed(1) });
+    } else $('hudLabel').textContent = tr(a.label);
     $('hudNext').hidden = a.status !== 'won';
     updateHudTime();
     if (a.status === 'won' && !a.announced) {
       a.announced = true;
-      toast(`<span class="e">🏆</span><span><span class="k">CHALLENGE CLEAR</span><span class="t">${def.name}</span>　用時 ${a.elapsed.toFixed(1)} 秒</span>`, 'found', 4200);
+      toast(`<span class="e">🏆</span><span><span class="k">CHALLENGE CLEAR</span><span class="t">${tr(def.name)}</span>　${tr('用時 {t} 秒', { t: a.elapsed.toFixed(1) })}</span>`, 'found', 4200);
     }
   }
 
@@ -1019,18 +1039,18 @@
     const cards = PA.challenges.list
       .map((c, k) => {
         const r = res[c.key];
-        const els = c.allow.el.map((key) => `<span class="tag">${EL[E[key]].name}</span>`).join('');
+        const els = c.allow.el.map((key) => `<span class="tag">${tr(EL[E[key]].name)}</span>`).join('');
         return `<button class="card ch-card" type="button" data-ch="${c.key}">
           <span class="num">LEVEL ${k + 1}</span>
-          <span class="t">${c.name}</span>
-          <span class="d">${esc(c.goal)}</span>
-          <span class="meta">${els}${c.time ? `<span class="tag">限時 ${c.time} 秒</span>` : ''}${r ? `<span class="tag done">最佳 ${r.best} 秒</span>` : ''}</span>
+          <span class="t">${tr(c.name)}</span>
+          <span class="d">${esc(tr(c.goal))}</span>
+          <span class="meta">${els}${c.time ? `<span class="tag">${tr('限時 {t} 秒', { t: c.time })}</span>` : ''}${r ? `<span class="tag done">${tr('最佳 {t} 秒', { t: r.best })}</span>` : ''}</span>
         </button>`;
       })
       .join('');
     openModal(
-      `任務　${done} / ${PA.challenges.list.length}`,
-      `<div class="cards">${cards}</div><p class="note">每一關只能用指定的元素和工具。開始任務會取代目前的畫面，可以用 Ctrl+Z 回到原本的畫面。</p>`,
+      tr('任務　{n} / {total}', { n: done, total: PA.challenges.list.length }),
+      `<div class="cards">${cards}</div><p class="note">${tr('每一關只能用指定的元素和工具。開始任務會取代目前的畫面，可以用 Ctrl+Z 回到原本的畫面。')}</p>`,
       (body) => {
         body.querySelectorAll('[data-ch]').forEach((b) => {
           b.onclick = () => {
@@ -1081,10 +1101,10 @@
       .map(
         (s) => `<button class="card" type="button" data-scene="${s.key}">
           <img class="mini" src="${sceneThumb(s)}" alt="">
-          <span class="t">${s.name}</span><span class="d">${esc(s.hint)}</span></button>`
+          <span class="t">${tr(s.name)}</span><span class="d">${esc(tr(s.hint))}</span></button>`
       )
       .join('');
-    openModal('場景', `<div class="cards">${cards}</div><p class="note">載入場景會取代目前的畫面，可以用 Ctrl+Z 復原。</p>`, (body) => {
+    openModal(tr('場景'),`<div class="cards">${cards}</div><p class="note">${tr('載入場景會取代目前的畫面，可以用 Ctrl+Z 復原。')}</p>`, (body) => {
       body.querySelectorAll('[data-scene]').forEach((b) => {
         b.onclick = () => {
           closeModal();
@@ -1098,28 +1118,28 @@
 
   function savesModal() {
     const meta = PA.saves.meta();
-    const fmt = (ts) => new Date(ts).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const fmt = (ts) => new Date(ts).toLocaleString(PA.lang === 'en' ? 'en' : 'zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const cards = meta
       .map(
         (m, k) => `<div class="card slot">
-          ${m ? `<img class="mini" src="${m.thumb}" alt="存檔 ${k + 1} 的縮圖">` : '<div class="mini"></div>'}
-          <span class="t">存檔 ${k + 1}</span>
-          <span class="meta">${m ? `${fmt(m.time)} · ${m.w}×${m.h}` : '空的欄位'}</span>
+          ${m ? `<img class="mini" src="${m.thumb}" alt="${tr('存檔 {n} 的縮圖', { n: k + 1 })}">` : '<div class="mini"></div>'}
+          <span class="t">${tr('存檔 {n}', { n: k + 1 })}</span>
+          <span class="meta">${m ? `${fmt(m.time)} · ${m.w}×${m.h}` : tr('空的欄位')}</span>
           <div class="actions">
-            <button class="ghost" type="button" data-act="save" data-k="${k}">${m ? '覆寫' : '存到這裡'}</button>
-            <button class="ghost" type="button" data-act="load" data-k="${k}" ${m ? '' : 'disabled'}>讀取</button>
-            <button class="ghost" type="button" data-act="del" data-k="${k}" ${m ? '' : 'disabled'}>刪除</button>
+            <button class="ghost" type="button" data-act="save" data-k="${k}">${tr(m ? '覆寫' : '存到這裡')}</button>
+            <button class="ghost" type="button" data-act="load" data-k="${k}" ${m ? '' : 'disabled'}>${tr('讀取')}</button>
+            <button class="ghost" type="button" data-act="del" data-k="${k}" ${m ? '' : 'disabled'}>${tr('刪除')}</button>
           </div></div>`
       )
       .join('');
     openModal(
-      '存檔',
+      tr('存檔'),
       `<div class="cards">${cards}</div>
        <div class="io-row">
-         <button class="ghost" type="button" id="btnExport">匯出成檔案</button>
-         <button class="ghost" type="button" id="btnImport">從檔案匯入</button>
+         <button class="ghost" type="button" id="btnExport">${tr('匯出成檔案')}</button>
+         <button class="ghost" type="button" id="btnImport">${tr('從檔案匯入')}</button>
        </div>
-       <p class="note">存檔只保存在這個瀏覽器裡。想換電腦玩，就用「匯出成檔案」。</p>`,
+       <p class="note">${tr('存檔只保存在這個瀏覽器裡。想換電腦玩，就用「匯出成檔案」。')}</p>`,
       (body) => {
         body.querySelectorAll('[data-act]').forEach((b) => {
           b.onclick = async () => {
@@ -1127,19 +1147,19 @@
             try {
               if (b.dataset.act === 'save') {
                 await PA.saves.save(k, world);
-                toast(`已存到存檔 ${k + 1}`);
+                toast(tr('已存到存檔 {n}', { n: k + 1 }));
                 savesModal();
               } else if (b.dataset.act === 'load') {
                 pushUndo();
                 await PA.saves.load(k, world);
                 closeModal();
-                toast(`已讀取存檔 ${k + 1}`);
+                toast(tr('已讀取存檔 {n}', { n: k + 1 }));
               } else {
                 PA.saves.remove(k);
                 savesModal();
               }
             } catch (err) {
-              toast('失敗：' + esc(err.message || err));
+              toast(tr('失敗：{msg}', { msg: esc(err.message || err) }));
             }
           };
         });
@@ -1148,7 +1168,7 @@
             const json = await PA.saves.exportJSON(world);
             await offerFile(`pixel-alchemy-${new Date().toISOString().slice(0, 10)}.json`, json);
           } catch (err) {
-            toast('匯出失敗：' + esc(err.message || err));
+            toast(tr('匯出失敗：{msg}', { msg: esc(err.message || err) }));
           }
         };
         body.querySelector('#btnImport').onclick = () => $('fileInput').click();
@@ -1166,9 +1186,9 @@
         pushUndo();
         await PA.saves.importBytes(bytes, world);
         closeModal();
-        toast(`已匯入「${esc(f.name)}」`);
+        toast(tr('已匯入「{name}」', { name: esc(f.name) }));
       } catch (err) {
-        toast('匯入失敗：' + esc(err.message || err));
+        toast(tr('匯入失敗：{msg}', { msg: esc(err.message || err) }));
       }
     });
   }
@@ -1191,17 +1211,17 @@
     if (dl) {
       try {
         await dl.save({ filename, data });
-        toast(`已儲存「${esc(filename)}」`);
+        toast(tr('已儲存「{name}」', { name: esc(filename) }));
       } catch (err) {
         const code = err && err.code;
         if (code === 'declined') return;
-        if (code === 'rate_limited') toast('上一個儲存視窗還開著，請稍後再試');
-        else toast('這裡無法儲存檔案');
+        if (code === 'rate_limited') toast(tr('上一個儲存視窗還開著，請稍後再試'));
+        else toast(tr('這裡無法儲存檔案'));
       }
       return;
     }
     if (dl === null) {
-      toast('這個檢視模式不支援下載檔案');
+      toast(tr('這個檢視模式不支援下載檔案'));
       return;
     }
     const blob = data instanceof Blob ? data : new Blob([data]);
@@ -1217,10 +1237,10 @@
   function shotModal() {
     const url = PA.render.screenshot();
     openModal(
-      '截圖',
-      `<div class="shot"><img src="${url}" alt="目前畫面的截圖"></div>
-       <div class="io-row"><button class="ghost" type="button" id="btnSaveShot">儲存 PNG</button></div>
-       <p class="note">也可以在圖片上按右鍵另存。</p>`,
+      tr('截圖'),
+      `<div class="shot"><img src="${url}" alt="${tr('目前畫面的截圖')}"></div>
+       <div class="io-row"><button class="ghost" type="button" id="btnSaveShot">${tr('儲存 PNG')}</button></div>
+       <p class="note">${tr('也可以在圖片上按右鍵另存。')}</p>`,
       (body) => {
         body.querySelector('#btnSaveShot').onclick = () => {
           const bin = atob(url.slice(url.indexOf(',') + 1));
@@ -1235,19 +1255,19 @@
   function settingsModal() {
     const st = PA.settings;
     const resBtns = Object.entries(PA.RES)
-      .map(([k, r]) => `<button type="button" data-res="${k}" class="${st.res === k ? 'on' : ''}">${r.label}</button>`)
+      .map(([k, r]) => `<button type="button" data-res="${k}" class="${st.res === k ? 'on' : ''}">${tr(r.label)}</button>`)
       .join('');
     openModal(
-      '設定',
+      tr('設定'),
       `<div class="form-grid">
-        <label>解析度</label><div class="seg small" id="resSeg">${resBtns}</div>
-        <label>邊界</label><div class="seg small" id="edgeSeg">
-          <button type="button" data-edge="wall" class="${st.edges === 'wall' ? 'on' : ''}">牆壁</button>
-          <button type="button" data-edge="void" class="${st.edges === 'void' ? 'on' : ''}">掉出畫面</button></div>
-        <label for="bloomRange">光暈強度</label><div class="slider"><input type="range" id="bloomRange" min="0.2" max="2" step="0.1" value="${st.bloom}"><span class="val" id="bloomVal">${st.bloom.toFixed(1)}</span></div>
-        <label for="volRange">音量</label><div class="slider"><input type="range" id="volRange" min="0" max="1" step="0.05" value="${st.volume}"><span class="val" id="volVal">${Math.round(st.volume * 100)}%</span></div>
+        <label>${tr('解析度')}</label><div class="seg small" id="resSeg">${resBtns}</div>
+        <label>${tr('邊界')}</label><div class="seg small" id="edgeSeg">
+          <button type="button" data-edge="wall" class="${st.edges === 'wall' ? 'on' : ''}">${tr('牆壁')}</button>
+          <button type="button" data-edge="void" class="${st.edges === 'void' ? 'on' : ''}">${tr('掉出畫面')}</button></div>
+        <label for="bloomRange">${tr('光暈強度')}</label><div class="slider"><input type="range" id="bloomRange" min="0.2" max="2" step="0.1" value="${st.bloom}"><span class="val" id="bloomVal">${st.bloom.toFixed(1)}</span></div>
+        <label for="volRange">${tr('音量')}</label><div class="slider"><input type="range" id="volRange" min="0" max="1" step="0.05" value="${st.volume}"><span class="val" id="volVal">${Math.round(st.volume * 100)}%</span></div>
       </div>
-      <p class="note">繪圖引擎：${PA.render.kind === 'webgl' ? 'WebGL（含多層光暈）' : 'Canvas 2D（瀏覽器不支援 WebGL，光暈已停用）'}。解析度越大越細緻，但也越吃效能。</p>`,
+      <p class="note">${tr(PA.render.kind === 'webgl' ? '繪圖引擎：WebGL（含多層光暈）。解析度越大越細緻，但也越吃效能。' : '繪圖引擎：Canvas 2D（瀏覽器不支援 WebGL，光暈已停用）。解析度越大越細緻，但也越吃效能。')}</p>`,
       (body) => {
         body.querySelector('#resSeg').onclick = (e) => {
           const b = e.target.closest('[data-res]');
@@ -1282,8 +1302,8 @@
 
   function helpModal() {
     openModal(
-      '操作說明',
-      `<h4>滑鼠與觸控</h4>
+      tr('操作說明'),
+      PA.lang === 'en' ? PA.HELP_EN : `<h4>滑鼠與觸控</h4>
       <div class="keys">
         <span><kbd>左鍵</kbd></span><span>使用目前的工具（預設是畫筆）</span>
         <span><kbd>右鍵</kbd></span><span>擦除</span>
@@ -1327,8 +1347,34 @@
     undoStack.length = 0;
   };
 
+  function syncLangButton() {
+    const b = $('btnLang');
+    b.textContent = PA.lang === 'en' ? '中文' : 'EN';
+    b.title = PA.lang === 'en' ? '切換成中文' : 'Switch to English';
+    b.lang = PA.lang === 'en' ? 'zh-Hant' : 'en';
+  }
+
+  // 切換語言：只重畫介面文字，不動畫布
+  function refreshLang() {
+    PA.applyStatic();
+    syncLangButton();
+    renderTools();
+    markTool();
+    renderElements();
+    filterElements();
+    renderInfo(state.el);
+    setPaused(state.paused);
+    updateDiscCount();
+    PA.challenges.evaluate(); // 進行中的任務要重新產生進度文字
+    renderHud(PA.challenges.active);
+    lastStatus = 0;
+  }
+
   ui.init = function (w) {
     world = w;
+    PA.collectStatic();
+    PA.applyStatic();
+    syncLangButton();
     buildTools();
     buildElements();
     bindControls();

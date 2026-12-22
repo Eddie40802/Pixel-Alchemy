@@ -3,6 +3,7 @@
 (function (PA) {
   const E = PA.E;
   const rand = PA.rand;
+  const tr = PA.tr;
   const FPS = 60;
 
   const hills = (h, base, amp, f, ph) => (x) => h * base + Math.sin(x * f + ph) * h * amp + Math.sin(x * f * 3.7 + ph * 2) * h * amp * 0.3;
@@ -43,12 +44,12 @@
       check(ctx) {
         const fire = ctx.count('fire') + ctx.burning();
         const left = (ctx.count('wood') + ctx.count('leaf')) / Math.max(1, ctx.forest);
-        if (left < 0.35) return { fail: '森林燒掉太多了。', label: `森林只剩 ${Math.round(left * 100)}%` };
+        if (left < 0.35) return { fail: '森林燒掉太多了。', label: tr('森林只剩 {p}%', { p: Math.round(left * 100) }) };
         ctx.calm = fire === 0 ? ctx.calm + 1 : 0;
         return {
           done: ctx.calm >= 3,
           progress: fire === 0 ? 1 : Math.max(0, 1 - fire / 400),
-          label: `火勢 ${fire} 格 · 森林保留 ${Math.round(left * 100)}%`,
+          label: tr('火勢 {n} 格 · 森林保留 {p}%', { n: fire, p: Math.round(left * 100) }),
         };
       },
     },
@@ -75,7 +76,7 @@
       init() {},
       check(ctx) {
         const made = ctx.count('stone');
-        return { done: made >= 400, progress: made / 400, label: `石頭 ${made} / 400` };
+        return { done: made >= 400, progress: made / 400, label: tr('石頭 {n} / 400', { n: made }) };
       },
     },
     {
@@ -105,7 +106,7 @@
       init() {},
       check(ctx) {
         const c4 = ctx.count('c4');
-        return { done: c4 === 0, progress: c4 === 0 ? 1 : 0, label: c4 ? `C4 還在（${c4} 格）` : '轟！' };
+        return { done: c4 === 0, progress: c4 === 0 ? 1 : 0, label: c4 ? tr('C4 還在（{n} 格）', { n: c4 }) : tr('轟！') };
       },
     },
     {
@@ -121,7 +122,7 @@
       init() {},
       check(ctx) {
         const n = ctx.totals.trees;
-        return { done: n >= 3, progress: n / 3, label: `長出的樹 ${n} / 3` };
+        return { done: n >= 3, progress: n / 3, label: tr('長出的樹 {n} / 3', { n }) };
       },
     },
     {
@@ -141,7 +142,7 @@
       init() {},
       check(ctx) {
         const n = ctx.totals.rockets;
-        return { done: n >= 30, progress: n / 30, label: `升空 ${n} / 30` };
+        return { done: n >= 30, progress: n / 30, label: tr('升空 {n} / 30', { n }) };
       },
     },
     {
@@ -165,7 +166,7 @@
       },
       check(ctx) {
         const left = ctx.count('water') / Math.max(1, ctx.water);
-        return { done: left <= 0.05, progress: (1 - left) / 0.95, label: `剩下的水 ${Math.round(left * 100)}%` };
+        return { done: left <= 0.05, progress: (1 - left) / 0.95, label: tr('剩下的水 {p}%', { p: Math.round(left * 100) }) };
       },
     },
     {
@@ -193,7 +194,7 @@
       init() {},
       check(ctx) {
         const v = ctx.count('virus');
-        return { done: v === 0, progress: v === 0 ? 1 : Math.max(0, 1 - v / 1500), label: `病毒 ${v} 格` };
+        return { done: v === 0, progress: v === 0 ? 1 : Math.max(0, 1 - v / 1500), label: tr('病毒 {n} 格', { n: v }) };
       },
     },
     {
@@ -209,7 +210,7 @@
       init() {},
       check(ctx) {
         const n = ctx.count('glass');
-        return { done: n >= 300, progress: n / 300, label: `玻璃 ${n} / 300` };
+        return { done: n >= 300, progress: n / 300, label: tr('玻璃 {n} / 300', { n }) };
       },
     },
     {
@@ -232,7 +233,7 @@
       },
       check(ctx) {
         const left = (ctx.count('sand') + ctx.count('gravel') + ctx.count('water')) / Math.max(1, ctx.mess);
-        return { done: left <= 0.1, progress: (1 - left) / 0.9, label: `還剩 ${Math.round(left * 100)}%` };
+        return { done: left <= 0.1, progress: (1 - left) / 0.9, label: tr('還剩 {p}%', { p: Math.round(left * 100) }) };
       },
     },
   ];

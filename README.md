@@ -8,7 +8,7 @@
 
 <https://eddie40802.github.io/Pixel-Alchemy/>
 
-免安裝、免註冊，打開網頁就能玩。
+免安裝、免註冊，打開網頁就能玩。介面有繁體中文和英文，按右上角的「EN／中文」切換。
 
 [![火山谷場景：熔岩、湖泊、樹木與下雨的雲](docs/images/volcano-valley.png)](https://eddie40802.github.io/Pixel-Alchemy/)
 
@@ -100,6 +100,7 @@ pwsh -File tools/build.ps1
 | `js/weather.js` | 天氣與日夜 |
 | `js/render.js` | 畫面繪製與光暈 |
 | `js/audio.js` | 音效合成 |
+| `js/i18n.js` | 介面語言切換與英文翻譯 |
 | `js/scenes.js` | 程序化生成的場景 |
 | `js/challenges.js` | 任務關卡與勝負判定 |
 | `js/storage.js` | 存檔、匯出與匯入 |

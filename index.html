@@ -57,6 +57,7 @@
         <button id="btnSaves" class="tbtn" type="button">存檔</button>
         <button id="btnShot" class="ibtn" type="button" title="截圖" aria-label="截圖"></button>
         <button id="btnDisc" class="tbtn disc" type="button" title="反應圖鑑">圖鑑 <b id="discCount">0/0</b></button>
+        <button id="btnLang" class="tbtn" type="button">EN</button>
         <button id="btnSettings" class="ibtn" type="button" title="設定" aria-label="設定"></button>
         <button id="btnHelp" class="ibtn" type="button" title="操作說明（?）" aria-label="操作說明"></button>
       </div>
@@ -74,10 +75,10 @@
           <h2>歡迎來到像素煉金術</h2>
           <p>每一顆像素都有溫度、密度和脾氣。混合它們，看看會發生什麼事。</p>
           <ul>
-            <li><b>左鍵</b>畫出元素，<b>右鍵</b>擦除，<b>滾輪</b>調整筆刷</li>
-            <li>試試把<b>水</b>倒進<b>熔岩</b>，或用<b>閃電</b>劈向沙地</li>
-            <li>每發現一種新反應，都會記錄在<b>圖鑑</b>裡</li>
-            <li>想挑戰看看？右上角的<b>任務</b>有 9 個關卡</li>
+            <li data-i18n-html><b>左鍵</b>畫出元素，<b>右鍵</b>擦除，<b>滾輪</b>調整筆刷</li>
+            <li data-i18n-html>試試把<b>水</b>倒進<b>熔岩</b>，或用<b>閃電</b>劈向沙地</li>
+            <li data-i18n-html>每發現一種新反應，都會記錄在<b>圖鑑</b>裡</li>
+            <li data-i18n-html>想挑戰看看？右上角的<b>任務</b>有 9 個關卡</li>
           </ul>
           <button id="welcomeGo" class="primary" type="button">開始實驗</button>
         </div>
@@ -175,6 +176,7 @@
 <input type="file" id="fileInput" accept=".json,.pxa,application/json" hidden>
 
 <script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/elements.js"></script>
 <script src="js/world.js"></script>
 <script src="js/sim.js"></script>

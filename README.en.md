@@ -4,13 +4,13 @@
 
 A falling-sand physics sandbox that runs in your browser. Every pixel has its own temperature, density and chemistry. Pixels flow, burn, melt, freeze, conduct electricity and explode.
 
-### ▶ [Play now](https://eddie40802.github.io/Pixel-Alchemy/)
+### ▶ [Play now](https://eddie40802.github.io/Pixel-Alchemy/?lang=en)
 
-<https://eddie40802.github.io/Pixel-Alchemy/>
+<https://eddie40802.github.io/Pixel-Alchemy/?lang=en>
 
-No install, no sign-up. Just open the page and play. The in-game interface is currently available in Traditional Chinese only.
+No install, no sign-up. Just open the page and play. The interface is available in English and Traditional Chinese. Use the 中文 / EN button at the top right to switch.
 
-[![Volcano Valley scene with lava, a lake, trees and a rain cloud](docs/images/volcano-valley.png)](https://eddie40802.github.io/Pixel-Alchemy/)
+[![Volcano Valley scene with lava, a lake, trees and a rain cloud](docs/images/volcano-valley-en.png)](https://eddie40802.github.io/Pixel-Alchemy/?lang=en)
 
 | Chemistry Lab | Forest |
 | --- | --- |
@@ -28,12 +28,12 @@ No install, no sign-up. Just open the page and play. The in-game interface is cu
 
 ## Things to try first
 
-1. Pour water (水) onto lava (熔岩) and watch it cool into stone and give off steam.
-2. Strike sand (沙子) with lightning (閃電) to make glass.
-3. Connect a battery (電池) to C4 (C4 炸藥) with a metal (金屬) wire.
-4. Scatter seeds (種子) on dirt (泥土) and wait for them to grow into trees.
-5. Run electricity through salt water (鹽水) to make hydrogen, then add fire (火焰).
-6. Put a few ants (螞蟻) in dirt, switch to 3× speed and watch them dig tunnels.
+1. Pour water onto lava and watch it cool into stone and give off steam.
+2. Strike sand with lightning to make glass.
+3. Connect a battery to C4 with a metal wire.
+4. Scatter seeds on dirt and wait for them to grow into trees.
+5. Run electricity through salt water to make hydrogen, then add fire.
+6. Put a few ants in dirt, switch to 3× speed and watch them dig tunnels.
 
 ## Controls
 
@@ -46,7 +46,7 @@ No install, no sign-up. Just open the page and play. The in-game interface is cu
 | Space | Pause / resume |
 | `.` or `F` | Pause and advance one frame |
 | `1`–`0`, `-`, `I` | Switch tools |
-| `/` | Search elements (names are in Chinese) |
+| `/` | Search elements |
 | `H` / `B` / `M` | Thermal view / bloom / sound |
 | `Ctrl+Z` | Undo |
 | `Delete` | Clear the canvas |
@@ -55,17 +55,17 @@ No install, no sign-up. Just open the page and play. The in-game interface is cu
 Hold `Shift` with the gravity tool to repel instead of attract, or with the rectangle tool to draw only the outline.
 
 <details>
-<summary><b>Full element list, with in-game names</b></summary>
+<summary><b>Full element list</b></summary>
 
 | Category | Elements |
 | --- | --- |
-| Powders 粉末 | Sand 沙子, Dirt 泥土, Gravel 碎石, Snow 雪, Salt 鹽, Gunpowder 火藥, Thermite 鋁熱劑, Ash 灰燼, Ember 餘燼, Firework 煙火 |
-| Liquids 液體 | Water 水, Salt water 鹽水, Oil 油, Lava 熔岩, Acid 酸液, Liquid nitrogen 液態氮, Molten metal 熔融金屬, Nitroglycerin 硝化甘油, Cement 水泥, Mercury 水銀 |
-| Gases 氣體 | Steam 蒸氣, Smoke 煙, Hydrogen 氫氣, Cloud 雲 |
-| Solids 固體 | Wall 牆壁, Stone 石頭, Metal 金屬, Wood 木頭, Glass 玻璃, Ice 冰, Fuse 引信, C4 C4 炸藥, Wax 蠟 |
-| Energy 能量 | Fire 火焰, Electricity 電流, Battery 電池, Heater 加熱器, Cooler 冷卻器 |
-| Life 生命 | Seed 種子, Vine 藤蔓, Leaf 樹葉, Fish 魚, Firefly 螢火蟲, Virus 病毒, Ant 螞蟻 |
-| Special 特殊 | Cloner 複製器, Void 虛空, Black hole 黑洞 |
+| Powders | Sand, Dirt, Gravel, Snow, Salt, Gunpowder, Thermite, Ash, Ember, Firework |
+| Liquids | Water, Salt water, Oil, Lava, Acid, Liquid nitrogen, Molten metal, Nitroglycerin, Cement, Mercury |
+| Gases | Steam, Smoke, Hydrogen, Cloud |
+| Solids | Wall, Stone, Metal, Wood, Glass, Ice, Fuse, C4, Wax |
+| Energy | Fire, Electricity, Battery, Heater, Cooler |
+| Life | Seed, Vine, Leaf, Fish, Firefly, Virus, Ant |
+| Special | Cloner, Void, Black hole |
 
 </details>
 
@@ -100,6 +100,7 @@ Pixel Alchemy uses plain JavaScript, Canvas, WebGL and Web Audio, with no framew
 | `js/weather.js` | Weather and day/night |
 | `js/render.js` | Rendering and bloom |
 | `js/audio.js` | Sound synthesis |
+| `js/i18n.js` | Language switching and English text |
 | `js/scenes.js` | Procedurally generated scenes |
 | `js/challenges.js` | Challenges and win conditions |
 | `js/storage.js` | Saving, export and import |
