@@ -1,112 +1,112 @@
-# 像素煉金術 Pixel Alchemy
+# Pixel Alchemy 像素煉金術
 
-**繁體中文** | [English](README.en.md)
+**English** | [繁體中文](README.zh-TW.md)
 
-在瀏覽器裡玩的落沙物理沙盒。每一顆像素都有自己的溫度、密度和化學性質，會流動、燃燒、熔化、結冰、導電，也會爆炸。
+A falling-sand physics sandbox that runs in your browser. Every pixel has its own temperature, density and chemistry. Pixels flow, burn, melt, freeze, conduct electricity and explode.
 
-### ▶ [立即遊玩](https://eddie40802.github.io/Pixel-Alchemy/)
+### ▶ [Play now](https://eddie40802.github.io/Pixel-Alchemy/?lang=en)
 
-<https://eddie40802.github.io/Pixel-Alchemy/>
+<https://eddie40802.github.io/Pixel-Alchemy/?lang=en>
 
-免安裝、免註冊，打開網頁就能玩。介面有繁體中文和英文，按右上角的「EN／中文」切換。
+No install, no sign-up. Just open the page and play. The interface is available in English and Traditional Chinese. Use the 中文 / EN button at the top right to switch.
 
-[![火山谷場景：熔岩、湖泊、樹木與下雨的雲](docs/images/volcano-valley.png)](https://eddie40802.github.io/Pixel-Alchemy/)
+[![Volcano Valley scene with lava, a lake, trees and a rain cloud](docs/images/volcano-valley-en.png)](https://eddie40802.github.io/Pixel-Alchemy/?lang=en)
 
-| 化學實驗室 | 森林 |
+| Chemistry Lab | Forest |
 | --- | --- |
-| ![化學實驗室場景](docs/images/chemistry-lab.png) | ![森林場景](docs/images/forest.png) |
+| ![Chemistry Lab scene](docs/images/chemistry-lab.png) | ![Forest scene](docs/images/forest.png) |
 
-## 遊戲內容
+## Features
 
-- **48 種元素**：從沙子、水、熔岩，到硝化甘油、螞蟻和黑洞
-- **12 種工具**：除了畫筆，還能加熱、冷卻、操控引力、颳風、召喚閃電、引爆炸彈
-- **11 個場景**：火山谷、化學實驗室、煙火之夜、螞蟻農場、燭光晚餐等
-- **9 個任務關卡**：限定元素和工具，並記錄最佳時間
-- **41 種反應**：第一次觸發時會收進圖鑑
-- **天氣與日夜**：晴、雨、雪、雷雨、日夜循環，還能調整氣溫
-- **存檔與分享**：4 個存檔欄位，可匯出、匯入 JSON 檔，也可以截圖
+- **48 elements**, from sand, water and lava to nitroglycerin, ants and black holes
+- **12 tools**: besides the brush, you can heat, cool, bend gravity, blow wind, call lightning and set off bombs
+- **11 scenes**, including Volcano Valley, Chemistry Lab, Fireworks Night, Ant Farm and Candlelight Dinner
+- **9 challenges** with limited elements and tools, plus best-time records
+- **41 reactions** that are added to your collection the first time you trigger them
+- **Weather and day/night**: clear, rain, snow, thunderstorms, a day/night cycle and adjustable air temperature
+- **Saving and sharing**: 4 save slots, JSON export and import, and screenshots
 
-## 第一次玩可以試試
+## Things to try first
 
-1. 把水倒進熔岩，看它冷卻成石頭並冒出蒸氣。
-2. 用閃電劈向沙地，做出玻璃。
-3. 用金屬線連接電池和 C4 炸藥。
-4. 在泥土上撒種子，等它長成大樹。
-5. 讓鹽水通電產生氫氣，再點一把火。
-6. 在泥土裡放幾隻螞蟻，切到 3× 速度看牠們挖隧道。
+1. Pour water onto lava and watch it cool into stone and give off steam.
+2. Strike sand with lightning to make glass.
+3. Connect a battery to C4 with a metal wire.
+4. Scatter seeds on dirt and wait for them to grow into trees.
+5. Run electricity through salt water to make hydrogen, then add fire.
+6. Put a few ants in dirt, switch to 3× speed and watch them dig tunnels.
 
-## 操作
+## Controls
 
-| 操作 | 功能 |
+| Input | Action |
 | --- | --- |
-| 左鍵拖曳 | 使用目前的工具 |
-| 右鍵拖曳 | 擦除 |
-| 中鍵 | 吸取畫面上的元素 |
-| 滾輪、`[` `]` | 調整筆刷大小 |
-| 空白鍵 | 暫停／繼續 |
-| `.` 或 `F` | 暫停並前進一幀 |
-| `1`–`0`、`-`、`I` | 切換工具 |
-| `/` | 搜尋元素 |
-| `H` / `B` / `M` | 熱成像／光暈／音效 |
-| `Ctrl+Z` | 復原 |
-| `Delete` | 清空畫面 |
-| `?` | 操作說明 |
+| Left-click drag | Use the current tool |
+| Right-click drag | Erase |
+| Middle click | Pick an element from the canvas |
+| Mouse wheel, `[` `]` | Change brush size |
+| Space | Pause / resume |
+| `.` or `F` | Pause and advance one frame |
+| `1`–`0`, `-`, `I` | Switch tools |
+| `/` | Search elements |
+| `H` / `B` / `M` | Thermal view / bloom / sound |
+| `Ctrl+Z` | Undo |
+| `Delete` | Clear the canvas |
+| `?` | Help |
 
-使用引力工具時按住 `Shift` 會變成斥力；使用矩形工具時按住 `Shift` 只畫外框。
+Hold `Shift` with the gravity tool to repel instead of attract, or with the rectangle tool to draw only the outline.
 
 <details>
-<summary><b>完整元素列表</b></summary>
+<summary><b>Full element list</b></summary>
 
-| 分類 | 元素 |
+| Category | Elements |
 | --- | --- |
-| 粉末 | 沙子、泥土、碎石、雪、鹽、火藥、鋁熱劑、灰燼、餘燼、煙火 |
-| 液體 | 水、鹽水、油、熔岩、酸液、液態氮、熔融金屬、硝化甘油、水泥、水銀 |
-| 氣體 | 蒸氣、煙、氫氣、雲 |
-| 固體 | 牆壁、石頭、金屬、木頭、玻璃、冰、引信、C4 炸藥、蠟 |
-| 能量 | 火焰、電流、電池、加熱器、冷卻器 |
-| 生命 | 種子、藤蔓、樹葉、魚、螢火蟲、病毒、螞蟻 |
-| 特殊 | 複製器、虛空、黑洞 |
+| Powders | Sand, Dirt, Gravel, Snow, Salt, Gunpowder, Thermite, Ash, Ember, Firework |
+| Liquids | Water, Salt water, Oil, Lava, Acid, Liquid nitrogen, Molten metal, Nitroglycerin, Cement, Mercury |
+| Gases | Steam, Smoke, Hydrogen, Cloud |
+| Solids | Wall, Stone, Metal, Wood, Glass, Ice, Fuse, C4, Wax |
+| Energy | Fire, Electricity, Battery, Heater, Cooler |
+| Life | Seed, Vine, Leaf, Fish, Firefly, Virus, Ant |
+| Special | Cloner, Void, Black hole |
 
 </details>
 
-存檔、設定和圖鑑進度都存在瀏覽器裡。清除網站資料會一併刪除，重要的作品請先匯出。
+Saves, settings and discovered reactions are stored in your browser. Clearing site data deletes them, so export anything you want to keep.
 
-## 在自己的電腦上執行
+## Run it locally
 
-下載整個專案後，用瀏覽器開啟 `index.html` 即可。如果只想要一個檔案，下載 [`dist/pixel-alchemy.html`](dist/pixel-alchemy.html) 就能離線玩；沒有網路時會改用系統字型。
+Download the project and open `index.html` in a browser. If you only want one file, download [`dist/pixel-alchemy.html`](dist/pixel-alchemy.html) and play offline. Without a network connection, the game falls back to system fonts.
 
-開發時可以用 PowerShell 7 啟動本機伺服器，不需要 Node.js 或 Python：
+For development, you can start a local server with PowerShell 7. Node.js and Python are not needed:
 
 ```powershell
 pwsh -File tools/serve.ps1
 ```
 
-接著開啟 <http://localhost:8737/>。修改程式後，重新產生單檔版：
+Then open <http://localhost:8737/>. After changing the code, rebuild the single-file version:
 
 ```powershell
 pwsh -File tools/build.ps1
 ```
 
-## 技術架構
+## How it is built
 
-使用原生 JavaScript、Canvas、WebGL 和 Web Audio，沒有框架，也沒有第三方 JavaScript 套件。模擬以每秒 60 步為基準，格子資料存放在型別陣列中。光暈使用 WebGL，不支援時會改用 Canvas 2D；音效全部即時合成。
+Pixel Alchemy uses plain JavaScript, Canvas, WebGL and Web Audio, with no framework and no third-party JavaScript packages. The simulation targets 60 steps per second and keeps cell data in typed arrays. Bloom uses WebGL and falls back to Canvas 2D when WebGL is unavailable. All sound effects are synthesized in real time.
 
-| 檔案 | 用途 |
+| File | Purpose |
 | --- | --- |
-| `js/elements.js` | 元素定義與物理性質 |
-| `js/world.js` | 格子狀態 |
-| `js/sim.js` | 運動、熱傳導、相變、燃燒、電流、爆炸等模擬 |
-| `js/fx.js` | 粒子、引力、黑洞與煙火效果 |
-| `js/weather.js` | 天氣與日夜 |
-| `js/render.js` | 畫面繪製與光暈 |
-| `js/audio.js` | 音效合成 |
-| `js/i18n.js` | 介面語言切換與英文翻譯 |
-| `js/scenes.js` | 程序化生成的場景 |
-| `js/challenges.js` | 任務關卡與勝負判定 |
-| `js/storage.js` | 存檔、匯出與匯入 |
-| `js/ui.js` | 介面與輸入 |
-| `js/core.js`、`js/main.js` | 共用工具、設定與主迴圈 |
+| `js/elements.js` | Element definitions and physical properties |
+| `js/world.js` | Cell state |
+| `js/sim.js` | Movement, heat transfer, phase changes, combustion, electricity and explosions |
+| `js/fx.js` | Particles, gravity, black holes and fireworks |
+| `js/weather.js` | Weather and day/night |
+| `js/render.js` | Rendering and bloom |
+| `js/audio.js` | Sound synthesis |
+| `js/i18n.js` | Language switching and English text |
+| `js/scenes.js` | Procedurally generated scenes |
+| `js/challenges.js` | Challenges and win conditions |
+| `js/storage.js` | Saving, export and import |
+| `js/ui.js` | Interface and input |
+| `js/core.js`, `js/main.js` | Shared utilities, settings and main loop |
 
-## 授權
+## License
 
-本專案採用 [MIT 授權](LICENSE)。
+Released under the [MIT License](LICENSE).
